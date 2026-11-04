@@ -1,0 +1,9 @@
+# 音频仓库：关闭全部换行符转换，避免污染二进制
+* -text
+
+*.mp3 binary
+*.flac binary
+*.wav binary
+*.m4a binary
+*.ogg binary
+*.webm binary
