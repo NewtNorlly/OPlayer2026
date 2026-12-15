@@ -25,6 +25,10 @@ def display_name(path):
         name = "刘珂矣 - 半壶纱"
     elif name == "陈慧娴 - 千千阕歌":
         name = "陈慧娴 - 千千阙歌"
+    elif name == "杜都督 - 回浦中学校歌伴奏 (伴奏)":
+        name = "杜都督 - 回浦中学校歌（伴奏）"
+    elif name == "群星 - 纪录大时代 书生意气——胡适(五)":
+        name = "群星 - 纪录大时代·书生意气——胡适（五）"
     elif re.search(r"[\x80-\xff]{3}", name):
         name = re.sub(r"[\x80-\xff]+", lambda m: m[0].encode("latin1").decode("gbk"), name)
     artist, sep, title = name.partition(" - ")

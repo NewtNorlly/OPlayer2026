@@ -43,6 +43,7 @@ function syncHeader() { document.body.classList.toggle('scrolled', window.scroll
 window.addEventListener('scroll', syncHeader, {passive:true});
 syncHeader();
 const collator = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' });
+const titleOrder = title => title.replace(/（([一二三四五])）$/, (_, n) => String('一二三四五'.indexOf(n) + 1));
 const normalize = text => text.normalize('NFKC').toLowerCase().replace(/\s/g, '');
 function time(value) {
   const sec = Math.floor(Math.max(0, value || 0));
@@ -124,7 +125,8 @@ function makeGroup(group, index) {
   const toggles = [$('.group-toggle', el), $('.fold', el)];
   group.tracks.sort((a,b) => {
     const lead = name => /^[\u3400-\u9fff]/.test(name) ? 0 : 1;
-    return lead(a.artist) - lead(b.artist) || collator.compare(a.artist, b.artist) || collator.compare(a.title, b.title);
+    return lead(a.artist) - lead(b.artist) || collator.compare(a.artist, b.artist) ||
+      collator.compare(titleOrder(a.title), titleOrder(b.title));
   });
   Object.assign(group, { el, body, grid, toggles, visible: group.tracks });
   drawIcons(el);
