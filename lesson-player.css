@@ -1,0 +1,35 @@
+/* French · 网站/public/style.css — 唱片、音波与滑轨 */
+.lesson-player { --played:0%; position:relative; width:100%; min-width:0; }
+.lesson-disc { width:2.1rem; height:2.1rem; flex:0 0 auto; border-radius:50%; position:relative; background:repeating-radial-gradient(circle at center,#D4EDFF 0 2px,#B1D9F4 2px 3px); box-shadow:inset 0 0 0 1px var(--accent-focus); }
+.lesson-disc::after { content:""; background:var(--accent-line); width:29%; height:29%; border-radius:50%; position:absolute; inset:35.5%; box-shadow:inset 2px 0 0 var(--accent-focus); }
+.playing .lesson-disc { animation:record-turn 4s linear infinite; }
+.lesson-wave { display:flex; gap:2px; align-items:center; height:20px; }
+.lesson-wave i { width:3px; height:6px; background:var(--accent); border-radius:2px; }
+.lesson-wave i:nth-child(2n) {height:12px;animation-delay:-.28s;}
+.lesson-wave i:nth-child(3) {height:18px;animation-delay:-.54s;}
+.playing .lesson-wave i { animation-name:wave-pulse; animation-duration:1.1s; animation-direction:alternate; animation-iteration-count:infinite; }
+@keyframes record-turn { to {transform:rotate(1turn)} }
+@keyframes wave-pulse { from {transform:scaleY(.45)} to {transform:scaleY(1)} }
+.lesson-clock { white-space:nowrap; font-variant-numeric:tabular-nums; }
+@media (forced-colors: none) {
+  .lesson-controls input[type="range"] {
+    appearance: none; background: transparent; cursor: pointer;
+    --track-rest: var(--line-strong);
+    --track-fill: linear-gradient(to right, var(--accent) var(--played), var(--track-rest) var(--played));
+  }
+  .lesson-controls input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 3px; background: var(--track-fill);
+  }
+  .lesson-controls input[type="range"]::-moz-range-track {
+    height: 6px; border-radius: 3px; background: var(--track-fill);
+  }
+  .lesson-controls input[type="range"]::-webkit-slider-thumb {
+    appearance: none; box-sizing: border-box; width: 14px; height: 14px; margin-top: -4px;
+    border-radius: 50%; border: 1px solid var(--accent-focus); background: var(--accent);
+  }
+  .lesson-controls input[type="range"]::-moz-range-thumb {
+    box-sizing: border-box; width: 14px; height: 14px;
+    border-radius: 50%; border: 1px solid var(--accent-focus); background: var(--accent);
+  }
+}
+@media(prefers-reduced-motion:reduce) { .playing .lesson-disc,.playing .lesson-wave i {animation:none} }

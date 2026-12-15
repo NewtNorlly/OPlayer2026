@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="cobalt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#daeeff">
+  <title>OPlayer · 音乐歌单</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./telegram/background.css">
+  <link rel="stylesheet" href="./lesson-player.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./responsive.css">
+  <script defer src="./telegram/background.js"></script>
+  <script defer src="./catalog.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./lesson-player.js"></script>
+</head>
+<body>
+  <sky-chat-background></sky-chat-background>
+  <aside>
+    <button class="brand" title="回到顶部" aria-label="回到顶部"><img src="./icon.svg" alt="" width="36" height="36"></button>
+    <nav aria-label="歌单分类"></nav>
+    <button id="top" title="回到顶部" aria-label="回到顶部" data-icon="top"></button>
+  </aside>
+  <header>
+    <div class="heading"><img src="./icon.svg" alt="" width="32" height="32"><h1>OPlayer</h1><span id="total"></span></div>
+    <div role="search" class="search">
+      <span data-icon="search"></span>
+      <input id="query" placeholder="搜索歌曲、歌手" aria-label="搜索歌曲、歌手或分类" type="search" autocomplete="off" spellcheck="false">
+      <kbd>/</kbd>
+      <button id="clear" aria-label="清空搜索" data-icon="close" hidden></button>
+    </div>
+    <button class="action" id="mix" aria-label="随机播放" title="随机播放"><span data-icon="shuffle"></span><span>随机播放</span></button>
+    <button class="round" id="more" aria-label="更多选项" title="更多选项" aria-expanded="false" aria-controls="menu" data-icon="more"></button>
+    <div id="menu" hidden>
+      <div id="jumps"></div>
+      <button id="expand"><span data-icon="expand"></span>全部展开</button>
+      <button id="collapse"><span data-icon="collapse"></span>全部收起</button>
+      <button id="motion" aria-pressed="false"><span data-icon="pause"></span><span>暂停背景动画</span></button>
+    </div>
+  </header>
+  <main>
+    <div id="library"></div>
+    <div id="empty" hidden>
+      <span data-icon="search"></span>
+      <strong>没有找到匹配的歌曲</strong>
+      <button class="action" id="reset">清空搜索</button>
+    </div>
+    <noscript>请启用 JavaScript 以浏览和播放歌单。</noscript>
+  </main>
+  <audio id="audio" preload="none"></audio>
+  <section id="player" class="lesson-player sound" aria-label="当前播放" hidden>
+    <div class="lesson-controls">
+      <button id="locate" title="定位到歌曲" aria-label="定位到歌曲">
+        <i class="lesson-disc" aria-hidden="true"></i>
+        <span class="names"><b></b><small></small></span>
+      </button>
+      <div class="transport">
+        <button id="prev" aria-label="上一首" title="上一首" data-icon="prev"></button>
+        <button class="lesson-play" id="toggle" aria-label="播放" data-icon="play"></button>
+        <button id="next" aria-label="下一首" title="下一首" data-icon="next"></button>
+      </div>
+      <span class="lesson-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <div class="timeline">
+        <span class="lesson-clock">0:00 / 0:00</span>
+        <input class="lesson-seek" aria-label="播放进度" type="range" min="0" max="100" value="0" step="0.05">
+      </div>
+      <div class="options">
+        <select class="lesson-speed" title="播放速度" aria-label="播放速度">
+          <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+        </select>
+        <button class="lesson-mute" aria-label="静音" title="静音" data-icon="volume"></button>
+        <input class="lesson-volume" aria-label="音量" title="音量" type="range" min="0" max="1" step="0.05" value="1">
+        <button id="dismiss" aria-label="停止并关闭播放器" title="停止并关闭播放器" data-icon="close"></button>
+      </div>
+    </div>
+    <div class="lesson-alert" role="status"></div>
+  </section>
+  <template id="group">
+    <section class="group">
+      <div class="group-head">
+        <button class="group-toggle" aria-expanded="true">
+          <span class="badge"></span>
+          <span class="group-copy"><strong></strong><small></small></span>
+        </button>
+        <div class="shortcuts">
+          <button data-icon="play"></button>
+          <button data-icon="shuffle"></button>
+        </div>
+        <button class="fold" data-icon="chevron" aria-expanded="true"></button>
+      </div>
+      <div class="body"><div><div class="tracks"></div></div></div>
+    </section>
+  </template>
+  <template id="card">
+    <article class="track lesson-player sound">
+      <button class="track-play">
+        <i class="lesson-disc" aria-hidden="true"></i>
+        <span class="names"><b></b><small></small></span>
+        <span class="play-icon"></span>
+      </button>
+      <div class="track-time lesson-controls">
+        <input class="lesson-seek" aria-label="播放进度" type="range" min="0" max="100" value="0" step="0.05">
+        <span class="lesson-clock"></span>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
