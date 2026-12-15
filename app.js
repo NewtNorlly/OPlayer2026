@@ -150,15 +150,12 @@ function makeGroup(group, index) {
   const fragment = document.createDocumentFragment();
   for (const track of group.tracks) fragment.append(makeCard(track, group));
   grid.append(fragment);
-  for (const target of ['nav', '#jumps']) {
-    const button = document.createElement('button');
-    label(button, group.name);
-    button.innerHTML = icon(group.name);
-    button.append(Object.assign(document.createElement('span'), {textContent:group.name}));
-    button.onclick = () => jump(group);
-    $(target).append(button);
-    if (target === 'nav') group.nav = button;
-  }
+  const button = document.createElement('button');
+  label(button, group.name);
+  button.innerHTML = icon(group.name);
+  button.append(Object.assign(document.createElement('span'), {textContent:group.name}));
+  button.onclick = () => jump(group);
+  $('#jumps').append(button);
 }
 groups.forEach(makeGroup);
 
@@ -200,12 +197,10 @@ function search() {
   $('#clear').hidden = !query.value;
   $('kbd').hidden = !!query.value;
   $('#mix').disabled = !total;
-  $('#total').textContent = total + ' 首';
   $('#empty').hidden = !!total;
   layout(true);
   window.scrollTo(0, 0);
 }
-$('#total').textContent = groups.reduce((sum, g) => sum + g.tracks.length, 0) + ' 首';
 query.oninput = e => { if (!e.isComposing) search(); };
 query.oncompositionend = search;
 function reset() {
@@ -230,7 +225,6 @@ function jump(group, track = null) {
   if (!group.visible.length || (track && !group.visible.includes(track))) reset();
   const wasClosed = group.closed;
   fold(group, false);
-  for (const g of groups) g.nav.classList.toggle('selected', g === group);
   const target = track ? track.el : group.el;
   const go = () => target.scrollIntoView({block: track ? 'center' : 'start', behavior: reduce.matches ? 'instant' : 'smooth'});
   if (wasClosed && !reduce.matches) {
@@ -261,11 +255,9 @@ motion.onclick = () => {
 };
 reduce.addEventListener('change', syncMotion);
 syncMotion();
-function toTop() {
-  groups.forEach(g => g.nav.classList.remove('selected'));
+$('#top').onclick = () => {
   window.scrollTo({top:0,behavior:reduce.matches ? 'instant' : 'smooth'});
-}
-$('.brand').onclick = $('#top').onclick = toTop;
+};
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
   if (e.key === 'Escape') {
