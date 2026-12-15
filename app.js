@@ -63,7 +63,8 @@ function count(group) {
     (hours ? hours + ' 小时 ' : '') + (minutes % 60) + ' 分钟';
 }
 function nameTrack(el, track) {
-  for (const [selector, text] of [['b',track.title],['small',track.artist]]) {
+  const byline = [track.artist, track.instrument].filter(Boolean).join(' · ');
+  for (const [selector, text] of [['b',track.title],['small',byline]]) {
     $(selector, el).replaceChildren(Object.assign(document.createElement('span'), {textContent:text}));
   }
 }
@@ -90,7 +91,7 @@ function makeCard(track, group) {
   const seek = $('.lesson-seek', el);
   const clock = $('.lesson-clock', el);
   const mark = $('.play-icon', el);
-  const full = [track.title, track.artist].filter(Boolean).join(' · ');
+  const full = [track.title, track.artist, track.credit].filter(Boolean).join(' · ');
   nameTrack(el, track);
   label(button, '播放 ' + full);
   button.onpointerenter = e => { if (e.pointerType === 'mouse') revealNames(button, true); };

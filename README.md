@@ -22,4 +22,4 @@
 
 ## 来源
 
-蓝白背景来自 Mon Mode de Vie 的钴蓝主题。`telegram/` 中保留了 Telegram Web K 的来源说明和 [GPL-3.0 许可文本](telegram/LICENSE.txt)。播放器沿用 Français 的唱片、波形和进度控件。音频文件的权利归各自权利人所有。
+蓝白背景来自 Mon Mode de Vie 的钴蓝主题。`telegram/` 中保留了 Telegram Web K 的来源说明和 [GPL-3.0 许可文本](telegram/LICENSE.txt)。播放器沿用 Français 的唱片和进度控件，声纹动效来自 Mon Mode de Vie 的客厅播放器。音频文件的权利归各自权利人所有。

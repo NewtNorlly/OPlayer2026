@@ -12,6 +12,13 @@ const message = $('.lesson-alert', player);
 const playButton = $('#toggle');
 const repeatOne = $('#repeat-one');
 const locate = $('#locate');
+// MMV 客厅的 18 根波柱共用一个播放器，负延迟让初始高度自然错开。
+const meter = $('.music-meter', player);
+for (let index = 0; index < 18; index++) {
+  const bar = document.createElement('i');
+  bar.style.setProperty('--delay', (-index * .105) + 's');
+  meter.append(bar);
+}
 new ResizeObserver(() => revealNames(locate, !player.hidden)).observe(locate);
 reduce.addEventListener('change', () => revealNames(locate, !player.hidden));
 const local = location.protocol === 'file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);

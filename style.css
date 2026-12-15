@@ -4,9 +4,9 @@
   --mmv-theme-ink: #1e3a5f;
   --ink: #142947;
   --sub: #526e90;
-  --accent: #2563eb;
-  --accent-focus: #699cf3;
-  --accent-line: #387ce8;
+  --accent: #25a1f4;
+  --accent-focus: var(--accent);
+  --accent-line: var(--accent);
   --line-strong: #c3d9f3;
   --gap: clamp(12px,1.1vw,20px);
   --bar: 76px;
@@ -47,7 +47,7 @@ body.scrolled header::before { opacity:1 }
 }
 .round { width:40px; color:var(--mmv-theme-ink) }
 .search { width:clamp(225px,20vw,300px); display:flex; gap:9px; padding:0 12px 0 15px; align-items:center; color:var(--sub); transition:box-shadow .25s }
-.search:focus-within { box-shadow:0 0 0 3px #538fff66 }
+.search:focus-within { box-shadow:0 0 0 3px #25a1f466 }
 .search input { flex:1; outline:none; height:100%; color:var(--ink) }
 .search svg { width:18px; height:18px }
 .search input::placeholder { color:#647f9c }
@@ -84,7 +84,7 @@ main { padding:0 var(--gap) 130px }
 .group-toggle { flex:1; gap:11px; text-align:left; justify-content:flex-start; height:100% }
 .group-toggle:active,.track-play:active { transform:scale(.985) }
 .badge {
-  display:grid; place-items:center; width:42px; height:42px; color:#1b62de; background:#dbeaff; border-radius:14px;
+  display:grid; place-items:center; width:42px; height:42px; color:var(--accent); background:#dbeeff; border-radius:14px;
   box-shadow:inset 0 0 0 1px #9fcaff33; flex:none;
 }
 .badge svg { width:24px; height:24px; stroke-width:1.8 }
@@ -114,7 +114,7 @@ main { padding:0 var(--gap) 130px }
     repeating-radial-gradient(circle at center,#cae7ff 0 1.5px,#94c5f7 1.5px 2.5px);
   box-shadow:inset 0 0 0 1px #74aef465;
 }
-.lesson-disc::after { background:#428af2; box-shadow:0 0 0 2px #edf8ffb5 }
+.lesson-disc::after { background:var(--accent); box-shadow:0 0 0 2px #edf8ffb5 }
 .lesson-disc::before { content:""; position:absolute; inset:45%; background:white; border-radius:50%; z-index:1 }
 .names { min-width:0; flex:1; text-align:left }
 .names b,.names small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
@@ -131,17 +131,19 @@ main { padding:0 var(--gap) 130px }
 .track-time input[type="range"]::-webkit-slider-thumb { width:8px; height:8px; margin-top:-2px; border:none; background:#72a8ef }
 .track-time input[type="range"]::-moz-range-track { height:4px }
 .track-time input[type="range"]::-moz-range-thumb { width:8px; height:8px; border:none; background:#72a8ef }
-.track.current { background:#d7eaff; box-shadow:inset 0 0 0 1.5px #5a9afb }
+.track.current { background:#d7eeff; box-shadow:inset 0 0 0 1.5px var(--accent) }
+.current .track-time input[type="range"]::-webkit-slider-thumb { background:var(--accent) }
+.current .track-time input[type="range"]::-moz-range-thumb { background:var(--accent) }
 .current .play-icon { background:var(--accent); color:white }
 .current .names b { color:#134fae }
 #empty { width:min(360px,100%); padding:35px; margin:10vh auto; display:grid; justify-items:center; gap:18px }
 #empty>span svg { width:32px; height:32px; color:var(--accent) }
 @media (hover:hover) {
   .round:hover, .shortcuts button:hover,.fold:hover { background:#cddfff; color:var(--accent) }
-  .action:hover { background:#1258d6; transform:translateY(-1px) }
+  .action:hover { background:var(--accent); transform:translateY(-1px) }
   #mix:hover { background:#c4e1ff }
   .track:not(.current):hover { background:#deedff; box-shadow:inset 0 0 0 1px #acd1ff; transform:translateY(-1px) }
-  .track-play:hover .play-icon { background:#2563eb; color:white; transform:scale(1.08) }
+  .track-play:hover .play-icon { background:var(--accent); color:white; transform:scale(1.08) }
   #player button:not(.lesson-play):hover { color:var(--accent) }
 }
 @keyframes enter { from { opacity:0; transform:translateY(-6px) scale(.97) } }
