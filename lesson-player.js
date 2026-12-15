@@ -10,6 +10,7 @@ const mute = $('.lesson-mute', player);
 const speed = $('.lesson-speed', player);
 const message = $('.lesson-alert', player);
 const playButton = $('#toggle');
+const repeatOne = $('#repeat-one');
 const locate = $('#locate');
 new ResizeObserver(() => revealNames(locate, !player.hidden)).observe(locate);
 reduce.addEventListener('change', () => revealNames(locate, !player.hidden));
@@ -135,12 +136,20 @@ function mix(tracks) {
 function step(direction) {
   if (current) select(queue[(queue.indexOf(current) + direction + queue.length) % queue.length]);
 }
+function setRepeatOne(enabled) {
+  // The shared audio loops natively, leaving the original queue and position intact.
+  media.loop = enabled;
+  repeatOne.setAttribute('aria-pressed', String(enabled));
+  repeatOne.title = enabled ? '关闭单曲循环' : '开启单曲循环';
+}
+repeatOne.onclick = () => setRepeatOne(!media.loop);
 playButton.onclick = toggle;
 locate.onclick = () => jump(current.group, current);
 $('#prev').onclick = () => step(-1);
 $('#next').onclick = () => step(1);
 $('#dismiss').onclick = () => {
   clearCurrent();
+  setRepeatOne(false);
   media.removeAttribute('src');
   media.load();
   revealNames(locate, false);

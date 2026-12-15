@@ -6,10 +6,16 @@
 }
 #player .lesson-controls,.transport,.timeline,.options { display:flex; align-items:center; gap:12px }
 #player .lesson-controls { gap:18px }
-#locate { gap:11px; width:23%; text-align:left }
+#locate { gap:11px; width:calc(23% - 84px); text-align:left }
 #locate .lesson-disc { width:42px; height:42px }
 .transport,.options { gap:5px }
 .transport button,.options button { width:30px; height:36px; color:var(--mmv-theme-ink) }
+#repeat-one {
+  width:auto; height:34px; gap:5px; padding:0 10px; margin-right:4px;
+  border-radius:12px; color:#1a56b2; background:#e7f2ff; font-size:13px; font-weight:600;
+}
+#repeat-one svg { width:18px; height:18px; stroke-width:2 }
+#player #repeat-one[aria-pressed="true"] { background:var(--accent); color:white; box-shadow:0 2px 8px #2563eb33 }
 .transport .lesson-play { background:var(--accent); color:white; border-radius:2rem; width:44px; height:44px }
 .lesson-play svg { width:23px; height:23px }
 .loading .lesson-play { animation:wave-pulse .7s infinite alternate; animation-name:buffer }
@@ -21,6 +27,7 @@
 .lesson-alert:not(:empty) { text-align:center; padding-top:7px; color:#9a331b }
 @media (max-width:1000px) {
   #player .lesson-controls { gap:12px }
+  #locate { width:21% }
   .lesson-volume,.lesson-wave { display:none }
 }
 @media (max-width:840px) {
@@ -66,6 +73,9 @@
   #locate .lesson-disc { width:30px; height:30px }
   #locate { gap:7px }
   .transport .lesson-play { width:36px; height:36px }
+  #repeat-one { width:34px; padding:0; margin-right:1px }
+  #repeat-one span:last-child { display:none }
+  #repeat-one svg { width:20px; height:20px }
   .lesson-speed { padding:6px 2px; width:55px; font-size:12px }
   .timeline { font-size:12px }
   .options button { width:26px }

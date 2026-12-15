@@ -9,6 +9,7 @@ const paths = {
   top: '<path d="M5 4h14M12 21V8m-6 6 6-6 6 6"/>',
   play: '<path stroke="none" fill="currentColor" d="M6 4.9a1.6 1.6 0 0 1 2.45-1.35l11.1 7.1a1.6 1.6 0 0 1 0 2.7l-11.1 7.1A1.6 1.6 0 0 1 6 19.1Z"/>',
   pause: '<path stroke-width="4.6" d="M8 5.5v13M16 5.5v13"/>',
+  repeatOne: '<path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H4m3-3-3 3 3 3M10.5 10.4 12.5 9v6"/>',
   prev: '<path fill="currentColor" d="M5 5v14m14-13L8 12l11 6Z"/>',
   next: '<path fill="currentColor" d="M19 5v14M5 6l11 6-11 6Z"/>',
   shuffle: '<path d="M3 6h2.5c4.8 0 7.4 12 12.4 12H21M18 15l3 3-3 3M3 18h2.5c1.9 0 3-1.5 4.2-3.2M14 9c1.2-1.9 2.3-3 4-3h3m-3-3 3 3-3 3"/>',
