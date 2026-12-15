@@ -4,26 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#daeeff">
-  <title>OPlayer · 音乐歌单</title>
+  <title>OPlayer2026</title>
   <link rel="icon" href="./icon.svg">
   <link rel="stylesheet" href="./telegram/background.css">
   <link rel="stylesheet" href="./lesson-player.css">
-  <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./responsive.css">
+  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./responsive.css?v=2">
   <script defer src="./telegram/background.js"></script>
-  <script defer src="./catalog.js"></script>
-  <script defer src="./app.js"></script>
+  <script defer src="./catalog.js?v=2"></script>
+  <script defer src="./app.js?v=2"></script>
   <script defer src="./lesson-player.js"></script>
 </head>
 <body>
   <sky-chat-background></sky-chat-background>
-  <aside>
-    <button class="brand" title="回到顶部" aria-label="回到顶部"><img src="./icon.svg" alt="" width="36" height="36"></button>
-    <nav aria-label="歌单分类"></nav>
-    <button id="top" title="回到顶部" aria-label="回到顶部" data-icon="top"></button>
-  </aside>
   <header>
-    <div class="heading"><img src="./icon.svg" alt="" width="32" height="32"><h1>OPlayer</h1><span id="total"></span></div>
+    <h1 class="heading">OPlayer2026</h1>
     <div role="search" class="search">
       <span data-icon="search"></span>
       <input id="query" placeholder="搜索歌曲、歌手" aria-label="搜索歌曲、歌手或分类" type="search" autocomplete="off" spellcheck="false">
@@ -33,7 +28,8 @@
     <button class="action" id="mix" aria-label="随机播放" title="随机播放"><span data-icon="shuffle"></span><span>随机播放</span></button>
     <button class="round" id="more" aria-label="更多选项" title="更多选项" aria-expanded="false" aria-controls="menu" data-icon="more"></button>
     <div id="menu" hidden>
-      <div id="jumps"></div>
+      <nav id="jumps" aria-label="歌单分类"></nav>
+      <button id="top"><span data-icon="top"></span>回到顶部</button>
       <button id="expand"><span data-icon="expand"></span>全部展开</button>
       <button id="collapse"><span data-icon="collapse"></span>全部收起</button>
       <button id="motion" aria-pressed="false"><span data-icon="pause"></span><span>暂停背景动画</span></button>

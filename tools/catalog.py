@@ -21,6 +21,10 @@ def display_name(path):
         name = "Isomura Yukiko 矶村由纪子 - 風の住む街（风居住的街道）"
     elif name == "VDreamS - ÷���ɽ���":
         name = "VDreamS - 梅柳渡江春"
+    elif name == "刘珂矣 - 半壶纱 (2)":
+        name = "刘珂矣 - 半壶纱"
+    elif name == "陈慧娴 - 千千阕歌":
+        name = "陈慧娴 - 千千阙歌"
     elif re.search(r"[\x80-\xff]{3}", name):
         name = re.sub(r"[\x80-\xff]+", lambda m: m[0].encode("latin1").decode("gbk"), name)
     artist, sep, title = name.partition(" - ")
@@ -52,7 +56,7 @@ def main():
             print(name, len(tracks), flush=True)
             library.append(dict(name=name, tracks=tracks))
     payload = json.dumps(library, ensure_ascii=False, separators=(",\n", ":"))
-    (ROOT / "catalog.js").write_text("window.OPLAYER = " + payload + ";\n", encoding="utf-8")
+    (ROOT / "catalog.js").write_text("window.OPLAYER = " + payload + ";\n", encoding="utf-8", newline="\n")
     print(codecs, sum(codecs.values()))
 
 
