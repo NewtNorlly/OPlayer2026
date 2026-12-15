@@ -140,7 +140,6 @@ function setRepeatOne(enabled) {
   // The shared audio loops natively, leaving the original queue and position intact.
   media.loop = enabled;
   repeatOne.setAttribute('aria-pressed', String(enabled));
-  repeatOne.title = enabled ? '关闭单曲循环' : '开启单曲循环';
 }
 repeatOne.onclick = () => setRepeatOne(!media.loop);
 playButton.onclick = toggle;
