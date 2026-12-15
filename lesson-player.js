@@ -222,6 +222,8 @@ function setupMeter(audio, element) {
     const pulse = Math.max(0, Math.min(1, (rms - average) / (average + .045)));
     // 响亮的段落适当提高频谱显示下限，保留各频段的高低差。
     const floor = -70 + 18 * average / (average + .1);
+    // 轻柔段落按各频段的实际强度增加起伏，随平均响度上升逐渐撤去增幅。
+    const softBoost = .22 * Math.max(0, 1 - average / .16);
     const attack = 1 - Math.exp(-dt / 45);
     const release = 1 - Math.exp(-dt / 165);
     const muted = audio.muted || audio.volume === 0;
@@ -231,7 +233,8 @@ function setupMeter(audio, element) {
       for (let k = bins[i]; k < bins[i + 1]; k++) peak = Math.max(peak, spectrum[k]);
       // 高频通常比低频弱，略作补偿。上升快、回落慢，按时间而非帧数平滑。
       const band = Math.max(0, Math.min(1, (peak + .5 * i - floor) / 33));
-      const target = muted ? .12 : Math.min(1, .12 + .09 * level + .16 * pulse + (.38 + .46 * level) * band ** 1.75);
+      const melody = (.38 + .46 * level) * band ** 1.75 + softBoost * band;
+      const target = muted ? .12 : Math.min(1, .12 + .09 * level + .16 * pulse + melody);
       const delta = target - heights[i];
       heights[i] += delta * (delta > 0 ? attack : release);
       if (Math.abs(delta) > .0005) settled = false;
