@@ -13,22 +13,6 @@
 .music-meter i {
  display:block; width:min(6px,80%); height:100%; background:currentColor; border-radius:4px 4px 1px 1px;
  transform-origin:center bottom;
- animation:room-music-pulse var(--period,1.83s) ease-in-out var(--delay) infinite alternate paused;
-}
-.music-meter i:nth-child(2n) {--period:1.47s;--crest:.71;--tail:.86}
-.music-meter i:nth-child(3n+1) {--period:2.17s;--crest:.97;--dip:.43}
-.music-meter i:nth-child(5n+2) {--period:1.69s;--dip:.22;--tail:.58;animation-direction:alternate-reverse}
-.music-meter i:nth-child(7n) {--period:2.39s;--crest:.78;--tail:.96}
-.playing .music-meter i {animation-play-state:running}
-@keyframes room-music-pulse {
- 0% {transform:scaleY(.23)}
- 29% {transform:scaleY(var(--crest,.88))}
- 56% {transform:scaleY(var(--dip,.34))}
- 82% {transform:scaleY(var(--tail,.7))}
- 100% {transform:scaleY(.48)}
-}
-@media(prefers-reduced-motion:reduce) {
- .music-meter i {animation:none;transform:scaleY(var(--tail,.36))}
 }
 
 .lesson-clock { white-space:nowrap; font-variant-numeric:tabular-nums; }

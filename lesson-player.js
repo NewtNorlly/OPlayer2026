@@ -12,13 +12,8 @@ const message = $('.lesson-alert', player);
 const playButton = $('#toggle');
 const repeatOne = $('#repeat-one');
 const locate = $('#locate');
-// MMV 客厅的 18 根波柱共用一个播放器，负延迟让初始高度自然错开。
 const meter = $('.music-meter', player);
-for (let index = 0; index < 18; index++) {
-  const bar = document.createElement('i');
-  bar.style.setProperty('--delay', (-index * .105) + 's');
-  meter.append(bar);
-}
+const enableMeter = setupMeter(media, meter);
 new ResizeObserver(() => revealNames(locate, !player.hidden)).observe(locate);
 reduce.addEventListener('change', () => revealNames(locate, !player.hidden));
 const local = location.protocol === 'file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
@@ -98,6 +93,7 @@ function play() {
   const id = ++request;
   message.textContent = '';
   if (media.error) media.load();
+  enableMeter();
   media.play().catch(e => {
     if (id === request && e.name !== 'AbortError') failed();
   });
@@ -188,3 +184,116 @@ function syncVolume() {
 }
 media.onvolumechange = syncVolume;
 syncVolume();
+
+function setupMeter(audio, element) {
+  // MMV 客厅原有的静止轮廓。播放时从左到右依次显示低音至高音。
+  const idle = [.23,.50,.44,.60,.82,.66,.80,.38,.50,.66,.34,.70,.43,.34,.70,.74,.23,.84];
+  const hz = [30,75,125,180,250,340,460,610,800,1060,1400,1850,2450,3230,4280,5650,7500,10000,14600];
+  const bars = idle.map(() => element.appendChild(document.createElement('i')));
+  const heights = idle.slice();
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  let context, analyser, bins, spectrum, samples;
+  let frame = 0, last = 0, average = 0;
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = last = 0;
+  }
+  function reset() {
+    stop();
+    average = 0;
+    bars.forEach((bar, i) => {
+      heights[i] = idle[i];
+      bar.style.transform = 'scaleY(' + idle[i] + ')';
+    });
+  }
+  function draw(now) {
+    const dt = last ? Math.min(64, now - last) : 16;
+    last = now;
+    analyser.getFloatTimeDomainData(samples);
+    analyser.getFloatFrequencyData(spectrum);
+
+    // 短时均方根反映响度。相对最近的平均值突出鼓点等瞬态。
+    let power = 0;
+    for (let i = 0; i < samples.length; i++) power += samples[i] * samples[i];
+    const rms = Math.sqrt(power / samples.length);
+    average += (rms - average) * (1 - Math.exp(-dt / 320));
+    const level = rms / (rms + .075);
+    const pulse = Math.max(0, Math.min(1, (rms - average) / (average + .045)));
+    // 响亮的段落适当提高频谱显示下限，保留各频段的高低差。
+    const floor = -70 + 18 * average / (average + .1);
+    const attack = 1 - Math.exp(-dt / 45);
+    const release = 1 - Math.exp(-dt / 165);
+    const muted = audio.muted || audio.volume === 0;
+    let settled = true;
+    for (let i = 0; i < bars.length; i++) {
+      let peak = -Infinity;
+      for (let k = bins[i]; k < bins[i + 1]; k++) peak = Math.max(peak, spectrum[k]);
+      // 高频通常比低频弱，略作补偿。上升快、回落慢，按时间而非帧数平滑。
+      const band = Math.max(0, Math.min(1, (peak + .5 * i - floor) / 33));
+      const target = muted ? .12 : Math.min(1, .12 + .09 * level + .16 * pulse + (.38 + .46 * level) * band ** 1.75);
+      const delta = target - heights[i];
+      heights[i] += delta * (delta > 0 ? attack : release);
+      if (Math.abs(delta) > .0005) settled = false;
+      bars[i].style.transform = 'scaleY(' + heights[i].toFixed(3) + ')';
+    }
+    if (muted && settled) stop();
+    else frame = requestAnimationFrame(draw);
+  }
+  function sync() {
+    if (context?.state !== 'running' || audio.paused || audio.ended || audio.error ||
+        audio.seeking || audio.readyState < 3 || reduce.matches || document.hidden) {
+      stop();
+      return;
+    }
+    if (!analyser) {
+      // 所有歌曲共用同一个音源。声音直接输出，分析器只在旁路读取信号。
+      try {
+        analyser = context.createAnalyser();
+        analyser.fftSize = context.sampleRate > 64000 ? 4096 : 2048;
+        analyser.smoothingTimeConstant = 0;
+        bins = hz.map(f => Math.min(analyser.frequencyBinCount, Math.round(f * analyser.fftSize / context.sampleRate)));
+        spectrum = new Float32Array(analyser.frequencyBinCount);
+        samples = new Float32Array(analyser.fftSize);
+        const input = context.createMediaElementSource(audio);
+        input.connect(context.destination);
+        input.connect(analyser);
+      } catch {
+        context.onstatechange = null;
+        context.close();
+        return;
+      }
+    }
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+  // 在用户点击时启用 Web Audio。上下文不可用时保留原生播放和静态图案。
+  function enable() {
+    if (!AudioContextClass || location.protocol === 'file:' || (!context && reduce.matches)) return;
+    if (!context) {
+      try { context = new AudioContextClass(); } catch { return; }
+      context.onstatechange = sync;
+    }
+    if (context.state === 'suspended' || context.state === 'interrupted') {
+      context.resume().catch(() => {});
+    }
+    sync();
+  }
+  reset();
+  for (const event of ['pause','ended','waiting','seeking','error']) audio.addEventListener(event, stop);
+  // 换歌时从上一帧平滑过渡，关闭播放器后才恢复静止轮廓。
+  audio.addEventListener('emptied', () => {
+    stop();
+    average = 0;
+    if (!audio.hasAttribute('src')) reset();
+  });
+  for (const event of ['playing','seeked','volumechange']) audio.addEventListener(event, sync);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+    else if (!audio.paused) enable();
+  });
+  reduce.addEventListener('change', () => {
+    if (reduce.matches) reset();
+    else if (!audio.paused) enable();
+  });
+  return enable;
+}
