@@ -1,15 +1,36 @@
-/* French · 网站/public/style.css — 唱片、音波与滑轨 */
+/* French · 网站/public/style.css — 唱片与滑轨 */
 .lesson-player { --played:0%; position:relative; width:100%; min-width:0; }
 .lesson-disc { width:2.1rem; height:2.1rem; flex:0 0 auto; border-radius:50%; position:relative; background:repeating-radial-gradient(circle at center,#D4EDFF 0 2px,#B1D9F4 2px 3px); box-shadow:inset 0 0 0 1px var(--accent-focus); }
 .lesson-disc::after { content:""; background:var(--accent-line); width:29%; height:29%; border-radius:50%; position:absolute; inset:35.5%; box-shadow:inset 2px 0 0 var(--accent-focus); }
 .playing .lesson-disc { animation:record-turn 4s linear infinite; }
-.lesson-wave { display:flex; gap:2px; align-items:center; height:20px; }
-.lesson-wave i { width:3px; height:6px; background:var(--accent); border-radius:2px; }
-.lesson-wave i:nth-child(2n) {height:12px;animation-delay:-.28s;}
-.lesson-wave i:nth-child(3) {height:18px;animation-delay:-.54s;}
-.playing .lesson-wave i { animation-name:wave-pulse; animation-duration:1.1s; animation-direction:alternate; animation-iteration-count:infinite; }
 @keyframes record-turn { to {transform:rotate(1turn)} }
-@keyframes wave-pulse { from {transform:scaleY(.45)} to {transform:scaleY(1)} }
+
+/* MMV 客厅 · telegram/chat.css */
+.music-meter {
+ display:grid; grid-template-columns:repeat(18,minmax(0,1fr)); align-items:end; justify-items:center;
+ height:25px; min-width:0; color:var(--accent);
+}
+.music-meter i {
+ display:block; width:min(6px,80%); height:100%; background:currentColor; border-radius:4px 4px 1px 1px;
+ transform-origin:center bottom;
+ animation:room-music-pulse var(--period,1.83s) ease-in-out var(--delay) infinite alternate paused;
+}
+.music-meter i:nth-child(2n) {--period:1.47s;--crest:.71;--tail:.86}
+.music-meter i:nth-child(3n+1) {--period:2.17s;--crest:.97;--dip:.43}
+.music-meter i:nth-child(5n+2) {--period:1.69s;--dip:.22;--tail:.58;animation-direction:alternate-reverse}
+.music-meter i:nth-child(7n) {--period:2.39s;--crest:.78;--tail:.96}
+.playing .music-meter i {animation-play-state:running}
+@keyframes room-music-pulse {
+ 0% {transform:scaleY(.23)}
+ 29% {transform:scaleY(var(--crest,.88))}
+ 56% {transform:scaleY(var(--dip,.34))}
+ 82% {transform:scaleY(var(--tail,.7))}
+ 100% {transform:scaleY(.48)}
+}
+@media(prefers-reduced-motion:reduce) {
+ .music-meter i {animation:none;transform:scaleY(var(--tail,.36))}
+}
+
 .lesson-clock { white-space:nowrap; font-variant-numeric:tabular-nums; }
 @media (forced-colors: none) {
   .lesson-controls input[type="range"] {
@@ -32,4 +53,4 @@
     border-radius: 50%; border: 1px solid var(--accent-focus); background: var(--accent);
   }
 }
-@media(prefers-reduced-motion:reduce) { .playing .lesson-disc,.playing .lesson-wave i {animation:none} }
+@media(prefers-reduced-motion:reduce) { .playing .lesson-disc {animation:none} }
