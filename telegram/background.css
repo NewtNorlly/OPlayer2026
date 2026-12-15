@@ -1,0 +1,27 @@
+sky-chat-background {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--mmv-theme-tint,#93c5fd) 35%,white);
+}
+
+sky-chat-background > canvas {
+  position: absolute;
+  inset: -25% 0 auto;
+  display: block;
+  width: 100%;
+  height: 150%;
+  object-fit: cover;
+}
+
+sky-chat-background::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--mmv-theme-ink,#1e3a5f);
+  mask: url("./pattern.svg") left center / auto calc(500px + 40vh) repeat;
+  opacity: .18;
+}
