@@ -71,6 +71,10 @@ def search_keys(*fields, aliases=()):
 
 def display_info(path):
     name = path.stem
+    # GitHub Raw serves these audio files with a Content-Disposition header.
+    # A literal comma in the filename made Chromium reject the response.
+    if "," in name:
+        raise ValueError(f"请将音频文件名中的半角逗号改为全角逗号，避免浏览器拒绝播放 {path.name}")
     if re.search(r"\ufffd|[\x80-\xff]{3}", name) or Path(name).suffix.lower() in TYPES:
         raise ValueError(f"请先核实并修正音频文件名 {path.name}")
 
@@ -81,6 +85,8 @@ def display_info(path):
         return dict(title="今宵多珍重", artist="陈蓉晖", instrument="小提琴",
                     credit="领奏、独奏：陈蓉晖；合奏：陈蓉晖-谢琳等十八位小提琴家")
     artist, sep, title = name.partition(" - ")
+    # Use normal English punctuation on screen, keeping the safe filename in URLs.
+    title = re.sub(r"(?<=[A-Za-z])， *(?=[A-Za-z])", ", ", title)
     return dict(title=title.strip(), artist=artist.strip()) if sep else dict(title=name, artist="")
 
 
