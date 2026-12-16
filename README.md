@@ -18,7 +18,7 @@
 
 1. 将歌曲放入对应分类，文件名建议使用 `歌手 - 歌名.扩展名`。支持 MP3、M4A、FLAC、WAV、OGG 和 WebM。
 2. 使用 Python 3.10 或更新版本，首次运行 `py -m pip install av pypinyin opencc-python-reimplemented` 安装依赖。
-3. 运行 `py tools/catalog.py`。脚本读取音频时长，验证首帧，并把曲目信息和检索词写入 `catalog.js`。核实过的曲名、歌手和旧名索引维护在脚本的 `CORRECTIONS` 中，音频地址保持不变。
+3. 运行 `py tools/catalog.py`。脚本读取音频时长，验证首帧，并把曲目信息和检索词写入 `catalog.js`。更正歌名或歌手时，同步重命名原文件，在脚本的 `ALIASES` 中以新文件名（不含扩展名）记录需要保留的搜索别名，并更新 `index.html` 中 `catalog.js` 的版本号。
 4. 将新增或修改的歌曲和清单一起提交到 main，推送到 origin。仅改界面时可以跳过清单生成。
 5. 运行 `py tools/publish.py`。脚本检查远端 main 和音频清单，随后将网页文件发布到 gh-pages 分支。GitHub Pages 从该分支根目录部署。
 

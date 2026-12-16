@@ -17,40 +17,36 @@ TYPES = {".mp3", ".flac", ".wav", ".m4a", ".ogg", ".webm"}
 SIMPLIFIED = OpenCC("t2s")
 TRADITIONAL = OpenCC("s2t")
 
-# Keep audio URLs stable. The last field holds searchable aliases, not display credits.
-# The Sony recording and the damaged VDreamS tag were identified at four offsets
-# each (NetEase tracks 1397076233 and 32743519).
-CORRECTIONS = {
-    "群星 - 190828_0920_01": ("青城山下白素贞（钢琴版）", "珍珍Cici", ["190828_0920_01"]),
-    "VDreamS - ÷���ɽ���": ("江上清风游", "变奏的梦想", ["VDreamS", "梅柳渡江春"]),
-    "好妹妹乐队 - TRACK 7": ("无锡景", "好妹妹乐队", ["TRACK 7", "人间好时节"]),
-    "033 - 033": ("英语听力·相约去海边", "英语对话", ["033"]),
-    "中唱群星 - 周璇 - 月": ("月圆花好", "周璇", ["中唱群星"]),
-    "纯音乐 - 472.River": ("川（River）", "S.E.N.S.", ["472.River", "神思者"]),
-    "kuwo - kuwo": ("武状元苏乞儿（配乐）", "胡伟立", ["kuwo", "King of Beggars", "Wai Lap Wu"]),
-    "群星 - 封面主题曲(大巨变前的)": ("MapleStory（冒险岛登录主题曲）", "StudioEIM", ["封面主题曲（大巨变前的）"]),
-    "群星 - 黄冈中学校歌": ("黄冈中学校歌", "群星", ["黄峰音乐工作室作品"]),
-    "群星 - 休息宜听交响乐": ("铁血丹心（管弦乐版）", "群星", ["休息宜听交响乐", "射雕英雄传"]),
-    "群星 - 《水星记》你和这首歌一样难忘": ("水星记（女声版）", "久久右", ["你和这首歌一样难忘"]),
-    "群星 - 绅士": ("绅士", "薛之谦", []),
-    "群星 - 芊芊龙 dadada（完整版）": ("Da Da Da（完整版）", "芊芊龙", ["да да да"]),
-    "群星 - if i could": ("If I Could", "群星", ["祝福英文版"]),
-    "群星 - 昨夜小楼又东风": ("昨夜小楼又东风", "费玉清", []),
-    "群星 - 若是月亮还没来": ("若月亮没来（Live）", "杨宗纬、宝石Gem、王宇宙Leto", ["若是月亮还没来", "天赐的声音第五季"]),
-    "酷我音乐君 - Snowdreams（雪之梦）": ("Snowdreams（雪之梦）", "Bandari", ["班得瑞"]),
-    "Clementine - Las Champs-Elysees（Sweet Mix）": ("Les Champs-Élysées（Sweet Mix）", "Clémentine", ["Las Champs-Elysees"]),
-    "Francis Goya - El Condor Pisa": ("El Cóndor Pasa", "Francis Goya", ["El Condor Pisa"]),
-    "张韶涵、周深 - 张韶涵&周深《一路生花》LIVE MIXED new（Live）": ("一路生花（Live）", "张韶涵、周深", ["天赐的声音第三季"]),
-    "房东的猫、孟慧圆 - 凤凰花开的路口_A 1-2（Live）": ("凤凰花开的路口（Live）", "房东的猫、孟慧圆", ["天赐的声音第三季"]),
-    "瓦依那、任素汐 - 瓦伊那+任素汐《大梦》MMM 2（Live）": ("大梦（Live）", "瓦依那、任素汐", ["乐队的夏天第三季"]),
-    "幽蓝键 - 渔舟唱晚 (天气预报配乐) (钢琴曲) (Inst_)": ("渔舟唱晚（钢琴版）", "幽蓝键", ["天气预报配乐"]),
-    "时光音乐会 - 5-再度重相逢-郁可唯（Live）": ("再度重相逢（Live）", "郁可唯", ["时光音乐会"]),
-    "金曲捞 - 汪小敏《笑看风云》（Live）": ("笑看风云（Live）", "汪小敏", ["金曲捞", "笑看风云（粤语版）"]),
-    "临渊不羡鱼 - 东篱 - 华音赋": ("华音赋", "东篱", ["临渊不羡鱼"]),
-    "慕云清阳 - 冯丹,马新桦 - 茉莉花（大提琴曲）": ("茉莉花（大提琴曲）", "冯丹、马新桦", ["慕云清阳", "瑞鸣音乐"]),
-    "Alexander Klaws Juliette Schoppmann Daniel Küblbck - Cry On My Shoulder": (
-        "Cry on My Shoulder", "Deutschland sucht den Superstar",
-        ["Alexander Klaws", "Juliette Schoppmann", "Daniel Küblböck", "DSDS"]),
+# Search aliases are keyed by the actual filename without its extension.
+# The displayed artist and title come directly from the renamed file.
+ALIASES = {
+    "Bandari - Snowdreams（雪之梦）": ["班得瑞"],
+    "Clémentine - Les Champs-Élysées（Sweet Mix）": ["Las Champs-Elysees"],
+    "Deutschland sucht den Superstar - Cry on My Shoulder": ["Alexander Klaws", "Juliette Schoppmann", "Daniel Küblböck", "DSDS"],
+    "Francis Goya - El Cóndor Pasa": ["El Condor Pisa"],
+    "S.E.N.S. - 川（River）": ["472.River", "神思者"],
+    "StudioEIM - MapleStory（冒险岛登录主题曲）": ["封面主题曲（大巨变前的）"],
+    "东篱 - 华音赋": ["临渊不羡鱼"],
+    "久久右 - 水星记（女声版）": ["你和这首歌一样难忘"],
+    "冯丹、马新桦 - 茉莉花（大提琴曲）": ["慕云清阳", "瑞鸣音乐"],
+    "变奏的梦想 - 江上清风游": ["VDreamS", "梅柳渡江春"],
+    "周璇 - 月圆花好": ["中唱群星"],
+    "好妹妹乐队 - 无锡景": ["TRACK 7", "人间好时节"],
+    "幽蓝键 - 渔舟唱晚（钢琴版）": ["天气预报配乐"],
+    "张韶涵、周深 - 一路生花（Live）": ["天赐的声音第三季"],
+    "房东的猫、孟慧圆 - 凤凰花开的路口（Live）": ["天赐的声音第三季"],
+    "杨宗纬、宝石Gem、王宇宙Leto - 若月亮没来（Live）": ["若是月亮还没来", "天赐的声音第五季"],
+    "汪小敏 - 笑看风云（Live）": ["金曲捞", "笑看风云（粤语版）"],
+    "珍珍Cici - 青城山下白素贞（钢琴版）": ["190828_0920_01"],
+    "瓦依那、任素汐 - 大梦（Live）": ["乐队的夏天第三季"],
+    "矶村由纪子 - 風の住む街（风居住的街道）": ["Isomura Yukiko", "磯村由紀子"],
+    "群星 - If I Could": ["祝福英文版"],
+    "群星 - 铁血丹心（管弦乐版）": ["休息宜听交响乐", "射雕英雄传"],
+    "群星 - 黄冈中学校歌": ["黄峰音乐工作室作品"],
+    "胡伟立 - 武状元苏乞儿（配乐）": ["kuwo", "King of Beggars", "Wai Lap Wu"],
+    "芊芊龙 - Da Da Da（完整版）": ["да да да"],
+    "英语对话 - 英语听力·相约去海边": ["033"],
+    "郁可唯 - 再度重相逢（Live）": ["时光音乐会"],
 }
 
 
@@ -74,28 +70,16 @@ def search_keys(*fields, aliases=()):
 
 
 def display_info(path):
-    name = path.stem.removesuffix(".mp3")
-    if name in CORRECTIONS:
-        title, artist, aliases = CORRECTIONS[name]
-        return dict(title=title, artist=artist, aliases=aliases)
-    if name.startswith("Isomura Yukiko í¶´å"):
-        return dict(title="風の住む街（风居住的街道）", artist="矶村由纪子", aliases=["Isomura Yukiko", "磯村由紀子"])
-    elif name == "刘珂矣 - 半壶纱 (2)":
-        name = "刘珂矣 - 半壶纱"
-    elif name == "陈慧娴 - 千千阕歌":
-        name = "陈慧娴 - 千千阙歌"
-    elif name == "杜都督 - 回浦中学校歌伴奏 (伴奏)":
-        name = "杜都督 - 回浦中学校歌（伴奏）"
-    elif name == "群星 - 纪录大时代 书生意气——胡适(五)":
-        name = "群星 - 纪录大时代·书生意气——胡适（五）"
+    name = path.stem
+    if re.search(r"\ufffd|[\x80-\xff]{3}", name) or Path(name).suffix.lower() in TYPES:
+        raise ValueError(f"请先核实并修正音频文件名 {path.name}")
+
     # Keep the instrument visible alongside the performer, even on narrow cards.
-    elif name == "康城阿哲 - 今宵多珍重（哲哲口琴版）":
+    if name == "康城阿哲 - 今宵多珍重（哲哲口琴版）":
         return dict(title="今宵多珍重", artist="康城阿哲", instrument="口琴", credit="哲哲口琴版")
-    elif name.startswith("陈蓉晖 - 4-今宵多珍重-领奏"):
+    if name == "陈蓉晖 - 今宵多珍重（小提琴版）":
         return dict(title="今宵多珍重", artist="陈蓉晖", instrument="小提琴",
-                    credit=name.split("今宵多珍重-", 1)[1])
-    elif re.search(r"[\x80-\xff]{3}", name):
-        name = re.sub(r"[\x80-\xff]+", lambda m: m[0].encode("latin1").decode("gbk"), name)
+                    credit="领奏、独奏：陈蓉晖；合奏：陈蓉晖-谢琳等十八位小提琴家")
     artist, sep, title = name.partition(" - ")
     return dict(title=title.strip(), artist=artist.strip()) if sep else dict(title=name, artist="")
 
@@ -120,10 +104,8 @@ def main():
             tracks = []
             for track, codec in pool.map(inspect, paths):
                 title, artist = track["title"], track["artist"]
-                if re.search(r"\ufffd|[\x80-\xff]{3}", title + artist):
-                    raise ValueError(f"请先核实乱码曲目 {track['file']}")
                 keys = search_keys(title, artist, track.get("instrument"), track.get("credit"),
-                                   aliases=track.pop("aliases", ()))
+                                   aliases=ALIASES.get(Path(track["file"]).stem, ()))
                 if keys:
                     track["keys"] = keys
                 tracks.append(track)
