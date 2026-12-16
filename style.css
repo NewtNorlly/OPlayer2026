@@ -82,7 +82,7 @@ main { padding:0 var(--gap) 130px }
 }
 .scrolled .group:not(.closed) .group-head { background:#f5fafffa; border-radius:22px 22px 0 0 }
 .group-toggle { flex:1; gap:11px; text-align:left; justify-content:flex-start; height:100% }
-.group-toggle:active,.track-play:active { transform:scale(.985) }
+.group-toggle:active { transform:scale(.985) }
 .badge {
   display:grid; place-items:center; width:42px; height:42px; color:var(--accent); background:#dbeeff; border-radius:14px;
   box-shadow:inset 0 0 0 1px #9fcaff33; flex:none;
@@ -106,8 +106,11 @@ main { padding:0 var(--gap) 130px }
   transition:background .26s,box-shadow .26s,transform .28s var(--ease);
   content-visibility:auto; contain-intrinsic-size:auto 81px;
 }
-.track-play { gap:9px; width:100%; height:52px; text-align:left; padding-top:6px }
-.track-play:focus-visible { outline-offset:1px; border-radius:10px }
+.track-play { gap:9px; width:100%; height:52px; text-align:left; padding-top:6px; border-radius:inherit }
+/* Stretch the play target to the card edges. Keep the slider above it. */
+.track-play::after { content:""; position:absolute; inset:0; border-radius:inherit }
+.track-play:active { transform:none }
+.track .lesson-seek { position:relative; z-index:1 }
 .lesson-disc {
   width:33px; height:33px;
   background:repeating-conic-gradient(from 30deg, #fff0 0deg, #ffffff85 38deg, #ffffff04 70deg, #1168cc18 135deg, #fff0 180deg),
@@ -142,9 +145,19 @@ main { padding:0 var(--gap) 130px }
   .round:hover, .shortcuts button:hover,.fold:hover { background:#cddfff; color:var(--accent) }
   .action:hover { background:var(--accent); transform:translateY(-1px) }
   #mix:hover { background:#c4e1ff }
-  .track:not(.current):hover { background:#deedff; box-shadow:inset 0 0 0 1px #acd1ff; transform:translateY(-1px) }
+  .track:where(:not(.current)):hover { background:#deedff; box-shadow:inset 0 0 0 1px #acd1ff; transform:translateY(-1px) }
   .track-play:hover .play-icon { background:var(--accent); color:white; transform:scale(1.08) }
   #player button:not(.lesson-play):hover { color:var(--accent) }
+}
+@supports selector(:has(:focus-visible)) {
+  .track :focus-visible { outline:none }
+  .track:has(:focus-visible) { box-shadow:inset 0 0 0 2px #1179b8 }
+  .track:has(.track-play:active) { transform:scale(.985) }
+  .track .lesson-seek:focus-visible::-webkit-slider-thumb { transform:scale(1.5) }
+  .track .lesson-seek:focus-visible::-moz-range-thumb { transform:scale(1.5) }
+  @media (forced-colors:active) {
+    .track:has(:focus-visible) { outline:2px solid Highlight; outline-offset:-2px }
+  }
 }
 @keyframes enter { from { opacity:0; transform:translateY(-6px) scale(.97) } }
 @keyframes rise { from { opacity:0; transform:translateY(18px) scale(.985) } }
