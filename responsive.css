@@ -37,6 +37,7 @@
 .lesson-speed { padding:6px; color:#1a56b2; background:#e7f2ff; font-weight:600; border-radius:10px; font-size:13px }
 #dismiss { margin-left:6px }
 .lesson-alert:not(:empty) { text-align:center; padding-top:7px; color:#9a331b }
+.loading .lesson-alert { color:var(--sub); font-size:13px }
 @media (max-width:1120px) {
   #player .lesson-controls { gap:12px }
   #locate { width:19% }
