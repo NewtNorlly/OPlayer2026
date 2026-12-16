@@ -21,7 +21,11 @@ const source = local ? './' : 'https://raw.githubusercontent.com/NewtNorlly/OPla
 // GitHub serves WAV and FLAC as octet-stream, including partial responses.
 // Request them in CORS mode so browsers can seek without opaque responses.
 if (source.startsWith('https:')) media.crossOrigin = 'anonymous';
-let current = null, queue = [], continuous = false, pendingSeek = null, request = 0;
+let current = null, queue = [], continuous = false, pendingSeek = null;
+const loadTimeout = 12000;
+const retryDelays = [1000, 2000, 4000];
+// A distinct object per attempt also protects A → B → A from late callbacks.
+let playback = null;
 function slider(input, value, total) {
   input.max = total;
   input.value = value;
@@ -45,14 +49,16 @@ function syncTime() {
   updateTime(current, current.position, total);
 }
 function seekTo(position) {
-  if (media.readyState >= 1) {
+  if (media.readyState >= 1 && !media.error) {
     pendingSeek = null;
     media.currentTime = position;
   } else pendingSeek = position;
+  if (playback && !playback.retrying) watchProgress(playback);
   syncTime();
 }
 progress.oninput = () => seekTo(Number(progress.value));
 media.onloadedmetadata = () => {
+  if (!current || !media.readyState) return;
   if (pendingSeek !== null) seekTo(pendingSeek);
   syncTime();
 };
@@ -60,7 +66,7 @@ for (const event of ['durationchange','timeupdate','seeked']) media.addEventList
 
 function syncPlay() {
   if (!current) return;
-  const playing = !media.paused && !media.ended && !media.error;
+  const playing = playback?.retrying || (!media.paused && !media.ended && !media.error);
   const glyph = icon(playing ? 'pause' : 'play');
   const text = playing ? '暂停' : '播放';
   player.classList.toggle('playing', playing);
@@ -69,10 +75,21 @@ function syncPlay() {
   label(current.button, text + ' ' + current.full);
   label(playButton, text);
 }
-function clearCurrent() {
-  request++;
+function cancelPlayback() {
+  if (playback) clearTimeout(playback.timer);
+  playback = null;
+  player.classList.remove('loading');
+  message.textContent = '';
+}
+function unloadAudio() {
   media.pause();
+  media.removeAttribute('src');
+  media.load();
+}
+function clearCurrent() {
+  cancelPlayback();
   if (!current) return;
+  unloadAudio();
   const old = current;
   current = null;
   old.el.classList.remove('current','playing');
@@ -81,28 +98,66 @@ function clearCurrent() {
   label(old.button, '播放 ' + old.full);
   updateTime(old, 0, old.seconds);
   pendingSeek = null;
-  message.textContent = '';
-  player.classList.remove('loading', 'playing');
+  player.classList.remove('playing');
 }
-function failed() {
-  player.classList.remove('loading');
-  message.textContent = '这首歌暂时无法载入，点播放重试或切换下一首。';
+
+function watchProgress(attempt) {
+  clearTimeout(attempt.timer);
+  attempt.position = media.currentTime;
+  attempt.timer = setTimeout(() => {
+    if (attempt !== playback || attempt.retrying || media.ended) return;
+    // A background tab may delay timeupdate even while audio keeps playing.
+    if (!media.seeking && media.currentTime !== attempt.position) watchProgress(attempt);
+    else recover(attempt);
+  }, loadTimeout);
+}
+function recover(attempt, error) {
+  // A single failed load can trigger both an error event and a rejected play().
+  if (!attempt || attempt !== playback || attempt.retrying) return;
+  clearTimeout(attempt.timer);
+  attempt.retrying = true;
+  const blocked = error?.name === 'NotAllowedError';
+  const decodeError = media.error?.code === MediaError.MEDIA_ERR_DECODE;
+  pendingSeek ??= media.currentTime || current.position;
+  unloadAudio();
+  if (blocked || decodeError || attempt.retries >= retryDelays.length) {
+    cancelPlayback();
+    message.textContent = blocked ? '浏览器限制了自动播放，请点播放继续。'
+      : decodeError ? '这首歌无法解码，请切换歌曲。'
+      : '连接暂时未恢复，可点播放重试或切换歌曲。';
+  } else {
+    player.classList.add('loading');
+    message.textContent = `加载中断，正在自动重试（${attempt.retries + 1}/${retryDelays.length}）…`;
+    attempt.timer = setTimeout(() => {
+      if (playback === attempt) play(attempt.retries + 1);
+    }, retryDelays[attempt.retries]);
+  }
   syncPlay();
 }
-function play() {
-  const id = ++request;
-  message.textContent = '';
-  if (media.error) media.load();
+function play(retries = 0) {
+  const attempt = playback = {retries, retrying:false};
+  if (!retries) message.textContent = '';
+  if (!media.hasAttribute('src') || media.error) {
+    media.src = source + encodeURIComponent(current.group.name) + '/' + encodeURIComponent(current.file);
+    media.defaultPlaybackRate = media.playbackRate = Number(speed.value);
+  }
   enableMeter();
+  watchProgress(attempt);
   media.play().catch(e => {
-    if (id === request && e.name !== 'AbortError') failed();
+    if (e.name !== 'AbortError') recover(attempt, e);
   });
   syncPlay();
 }
 function toggle() {
   if (!current) return;
-  if (!media.paused && !media.ended) media.pause();
-  else play();
+  if (playback?.retrying || (!media.paused && !media.ended)) {
+    cancelPlayback();
+    if (media.hasAttribute('src') && (media.seeking || media.readyState < 3)) {
+      pendingSeek ??= media.currentTime || current.position;
+      unloadAudio();
+    } else media.pause();
+    syncPlay();
+  } else play();
 }
 function select(track) {
   clearCurrent();
@@ -113,8 +168,6 @@ function select(track) {
   nameTrack(locate, track);
   label(locate, '定位到 ' + track.full);
   revealNames(locate, true);
-  media.src = source + encodeURIComponent(track.group.name) + '/' + encodeURIComponent(track.file);
-  media.defaultPlaybackRate = media.playbackRate = Number(speed.value);
   if ('mediaSession' in navigator && 'MediaMetadata' in window) {
     navigator.mediaSession.metadata = new MediaMetadata({title:track.title, artist:track.artist, album:track.group.name});
   }
@@ -152,22 +205,42 @@ $('#next').onclick = () => step(1);
 $('#dismiss').onclick = () => {
   clearCurrent();
   setRepeatOne(false);
-  media.removeAttribute('src');
-  media.load();
   revealNames(locate, false);
   player.hidden = true;
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
 };
 media.onended = () => {
   if (!current || !media.ended) return;
+  cancelPlayback();
   if (continuous && queue.indexOf(current) < queue.length - 1) step(1);
   else syncPlay();
 };
-media.onplay = syncPlay;
-media.onpause = () => { player.classList.remove('loading'); syncPlay(); };
-media.onwaiting = () => { if (!media.paused) player.classList.add('loading'); };
-media.onplaying = () => { player.classList.remove('loading'); message.textContent = ''; syncPlay(); };
-media.onerror = () => { if (current && media.error) failed(); };
+media.onplay = () => {
+  if (!current || media.paused) return;
+  // Playback can also be resumed through the operating system's media keys.
+  if (!playback) {
+    playback = {retries:0, retrying:false};
+    watchProgress(playback);
+  }
+  syncPlay();
+};
+media.onpause = () => {
+  if (!media.paused || !playback || playback.retrying || media.error) return;
+  cancelPlayback();
+  syncPlay();
+};
+media.onwaiting = () => { if (playback && !media.paused) player.classList.add('loading'); };
+media.onplaying = () => {
+  if (!playback || playback.retrying || media.paused) return;
+  player.classList.remove('loading');
+  message.textContent = '';
+  syncPlay();
+};
+media.ontimeupdate = () => {
+  if (playback && !playback.retrying && !media.paused && !media.seeking &&
+      media.currentTime !== playback.position) watchProgress(playback);
+};
+media.onerror = () => { if (media.error) recover(playback); };
 
 speed.onchange = () => { media.defaultPlaybackRate = media.playbackRate = Number(speed.value); };
 mute.onclick = () => {
