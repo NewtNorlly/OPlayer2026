@@ -51,7 +51,21 @@ window.addEventListener('scroll', syncHeader, {passive:true});
 syncHeader();
 const collator = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' });
 const titleOrder = title => title.replace(/（([一二三四五])）$/, (_, n) => String('一二三四五'.indexOf(n) + 1));
-const normalize = text => text.normalize('NFKC').toLowerCase().replace(/\s/g, '');
+const normalize = text => text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+  .normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+function searchKeys(track, group) {
+  const base = track.title.split(/[（(]/, 1)[0];
+  const fields = [track.title, base, track.artist, track.instrument, track.credit, group.name,
+    ...(track.keys || []), ...(group.keys || [])];
+  return [...new Set(fields.filter(Boolean).map(normalize).filter(Boolean))];
+}
+function matches(keys, word) {
+  if (keys.some(key => key.includes(word))) return true;
+  // Allow a title and performer (or instrument) in either order without spaces.
+  return keys.some(key => key.length >= 2 && word.startsWith(key) &&
+    keys.some(other => other !== key && other.includes(word.slice(key.length))));
+}
 function time(value) {
   const sec = Math.floor(Math.max(0, value || 0));
   return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
@@ -104,7 +118,7 @@ function makeCard(track, group) {
   seek.setAttribute('aria-label', track.title + ' 播放进度');
   seek.setAttribute('aria-valuetext', '0:00 / ' + time(track.seconds));
   Object.assign(track, {group, el, button, seek, mark, clock, full,
-    index: normalize(group.name + full), position: 0});
+    keys: searchKeys(track, group), position: 0});
   button.onclick = () => {
     if (current === track) toggle();
     else startQueue(group.visible, track, false);
@@ -191,17 +205,23 @@ layout();
 new ResizeObserver(() => layout()).observe(library);
 
 let filtering = false;
+let lastQuery = '';
 function search() {
+  if (query.value === lastQuery) return;
+  lastQuery = query.value;
   const words = query.value.trim().split(/\s+/).map(normalize).filter(Boolean);
   const active = words.length > 0;
   let total = 0;
   for (const group of groups) {
     if (active && !filtering) group.preSearchClosed = group.closed;
-    group.visible = active ? group.tracks.filter(t => words.every(w => t.index.includes(w))) : group.tracks;
-    group.grid.replaceChildren(...group.visible.map(t => t.el));
+    const visible = active ? group.tracks.filter(t => words.every(w => matches(t.keys, w))) : group.tracks;
+    if (visible.length !== group.visible.length || visible.some((t, i) => t !== group.visible[i])) {
+      group.visible = visible;
+      group.grid.replaceChildren(...visible.map(t => t.el));
+      count(group);
+    }
     total += group.visible.length;
     if (active || filtering) fold(group, active ? false : group.preSearchClosed);
-    count(group);
   }
   filtering = active;
   $('#clear').hidden = !query.value;
@@ -211,8 +231,10 @@ function search() {
   layout(true);
   window.scrollTo(0, 0);
 }
-query.oninput = e => { if (!e.isComposing) search(); };
-query.oncompositionend = search;
+// Some IMEs send the last input while still composing, with no later input event.
+query.addEventListener('input', search);
+query.addEventListener('compositionend', search);
+query.addEventListener('search', search);
 function reset() {
   query.value = '';
   search();
